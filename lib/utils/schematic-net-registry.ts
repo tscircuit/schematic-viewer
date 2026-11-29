@@ -3,11 +3,25 @@ import type { CircuitJson } from "circuit-json"
 export function buildNetRegistry(circuitJson: CircuitJson) {
   const cju = su(circuitJson)
 
-  // source_component_id -> schematic_component_id
-  const srcCompToSchComp = new Map<string, string>()
+  const sourcePortToSchCompIds: Record<string, string[]> = {}
+  for (const port of cju.schematic_port.list()) {
+    if (port.source_port_id && port.schematic_component_id) {
+      const list = sourcePortToSchCompIds[port.source_port_id]
+      if (list) list.push(port.schematic_component_id)
+      else
+        sourcePortToSchCompIds[port.source_port_id] = [
+          port.schematic_component_id,
+        ]
+    }
+  }
+
+  const srcCompToSchCompIds: Record<string, string[]> = {}
   for (const c of cju.schematic_component.list()) {
     if (c.source_component_id) {
-      srcCompToSchComp.set(c.source_component_id, c.schematic_component_id)
+      const list = srcCompToSchCompIds[c.source_component_id]
+      if (list) list.push(c.schematic_component_id)
+      else
+        srcCompToSchCompIds[c.source_component_id] = [c.schematic_component_id]
     }
   }
 
@@ -18,14 +32,20 @@ export function buildNetRegistry(circuitJson: CircuitJson) {
     const key = sourceTrace.subcircuit_connectivity_map_key
     if (!key) continue
     for (const portId of sourceTrace.connected_source_port_ids ?? []) {
-      const schCompId = srcCompToSchComp.get(
-        cju.source_port.get(portId)?.source_component_id ?? "",
-      )
-      if (!schCompId) continue
-      if (!componentIdToKeys.has(schCompId)) {
-        componentIdToKeys.set(schCompId, new Set())
+      const portSchCompIds = sourcePortToSchCompIds[portId]
+      const schCompIds = portSchCompIds?.length
+        ? portSchCompIds
+        : (srcCompToSchCompIds[
+            cju.source_port.get(portId)?.source_component_id ?? ""
+          ] ?? [])
+      for (const schCompId of schCompIds) {
+        let componentKeys = componentIdToKeys.get(schCompId)
+        if (!componentKeys) {
+          componentKeys = new Set()
+          componentIdToKeys.set(schCompId, componentKeys)
+        }
+        componentKeys.add(key)
       }
-      componentIdToKeys.get(schCompId)!.add(key)
     }
   }
 
