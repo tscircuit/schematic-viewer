@@ -1,3 +1,4 @@
+import fs from "node:fs"
 import { expect, test } from "bun:test"
 import type { CircuitJson } from "circuit-json"
 import {
@@ -155,4 +156,53 @@ test("real board inline net text resolves to its two disconnected pin islands", 
       (l) => l.label,
     ),
   ).toEqual(["03-Interfaces: J_USB0.Data_NEG", "03-Interfaces: U1.N18"])
+})
+
+test("keeps nearby non-touching endpoints separate along long wires and focuses inline text position", () => {
+  const circuit = [
+    {
+      type: "source_trace",
+      source_trace_id: "source",
+      subcircuit_connectivity_map_key: "power",
+      connected_source_port_ids: [],
+      connected_source_net_ids: [],
+    },
+    trace("bus", "s1", [0, 0], [40, 0]),
+    trace("nearby-island", "s1", [20, 0.01], [20, 2]),
+    {
+      type: "schematic_text",
+      schematic_text_id: "inline-bus-label",
+      source_trace_id: "source",
+      text: "PWR_BUS",
+      schematic_sheet_id: "s1",
+      position: { x: 38, y: 0.2 },
+      rotation: 0,
+      anchor: "center",
+      font_size: 0.2,
+      color: "#000000",
+    },
+  ] as CircuitJson
+
+  const locations = getNetLocations(circuit, "power")
+  expect(locations).toHaveLength(2)
+  const annotatedLocation = locations.find(
+    (location) => location.target.id === "inline-bus-label",
+  )
+  expect(annotatedLocation?.focusPoint).toEqual({ x: 38, y: 0.2 })
+
+  const focusX = annotatedLocation?.focusPoint?.x ?? 0
+  const focusY = -(annotatedLocation?.focusPoint?.y ?? 0)
+  const svg = [
+    '<svg xmlns="http://www.w3.org/2000/svg" width="440" height="140" viewBox="-2 -3 44 5">',
+    '  <rect x="-2" y="-3" width="44" height="5" fill="#f8fafc"/>',
+    '  <line x1="0" y1="0" x2="40" y2="0" stroke="#0f766e" stroke-width="0.18"/>',
+    '  <line x1="20" y1="-0.01" x2="20" y2="-2" stroke="#dc2626" stroke-width="0.18"/>',
+    `  <circle cx="${focusX}" cy="${focusY}" r="0.35" fill="none" stroke="#2563eb" stroke-width="0.12"/>`,
+    "</svg>\n",
+  ].join("\n")
+  const snapPath = new URL(
+    "./__snapshots__/net-locations-focus.snap.svg",
+    import.meta.url,
+  )
+  expect(svg).toBe(fs.readFileSync(snapPath, "utf8"))
 })
