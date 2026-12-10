@@ -456,16 +456,32 @@ test("component details use compact styling and close on zoom or outside click",
           link.getAttribute("rel") === "noreferrer noopener",
       ),
     ).toBe(true)
-    expect(tooltip?.querySelector("img")?.getAttribute("src")).toContain(
-      "data:image/svg+xml;charset=utf-8,",
+    const previewImage = tooltip?.querySelector("img")!
+    const previewUrl = previewImage.getAttribute("src")!
+    const previewFrame = previewImage.parentElement!
+    expect(previewUrl).toStartWith("data:image/svg+xml;charset=utf-8,")
+    expect(previewImage.getAttribute("alt")).toBe("R1 res0603 PCB footprint")
+    expect(previewFrame.style.borderRadius).toBe("2px")
+
+    const previewSvg = decodeURIComponent(previewUrl.split(",")[1]!)
+    // Use a wider canvas to capture the frame visible around the contained image.
+    const previewSnapshot = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="240">
+<rect width="420" height="240" fill="${previewFrame.style.backgroundColor}"/>
+<g transform="translate(50 0)">
+${previewSvg.replaceAll("><", ">\n<")}
+</g>
+</svg>
+`
+    const snapshotFile = Bun.file(
+      new URL(
+        "./__snapshots__/schematic-component-details-pcb-preview.snap.svg",
+        import.meta.url,
+      ),
     )
-    expect(tooltip?.querySelector("img")?.getAttribute("alt")).toBe(
-      "R1 res0603 PCB footprint",
-    )
-    expect(
-      (tooltip?.querySelector("img")?.parentElement as HTMLElement).style
-        .borderRadius,
-    ).toBe("2px")
+    if (process.env.BUN_UPDATE_SNAPSHOTS === "1") {
+      await Bun.write(snapshotFile, previewSnapshot)
+    }
+    expect(previewSnapshot).toBe(await snapshotFile.text())
 
     const svgContainer = document.querySelector(
       ".schematic-component-clickable",
