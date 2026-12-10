@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="420" height="240">
-<rect width="420" height="240" fill="rgb(248, 250, 252)"/>
+<rect width="420" height="240" fill="rgb(0, 0, 0)"/>
 <g transform="translate(50 0)">
 <svg xmlns="http://www.w3.org/2000/svg" width="320" height="240">
 <style>
 </style>
-<rect class="boundary" x="0" y="0" fill="#f8fafc" width="320" height="240" data-type="pcb_background" data-pcb-layer="global"/>
+<rect class="boundary" x="0" y="0" fill="#000" width="320" height="240" data-type="pcb_background" data-pcb-layer="global"/>
 <rect class="pcb-boundary" fill="none" stroke="#fff" stroke-width="0.3" x="-33.93939393939388" y="-170.90909090909088" width="581.8181818181818" height="581.8181818181818" data-type="pcb_boundary" data-pcb-layer="global"/>
 <path class="pcb-board" d="M -33.93939393939388 410.9090909090909 L 547.8787878787879 410.9090909090909 L 547.8787878787879 -170.90909090909088 L -33.93939393939388 -170.90909090909088 Z" fill="none" stroke="rgba(255, 255, 255, 0.5)" stroke-width="4.848484848484849" data-type="pcb_board" data-pcb-layer="board"/>
 <rect class="pcb-pad" fill="rgb(200, 52, 52)" x="100.60606060606064" y="96.96969696969697" width="38.78787878787879" height="46.060606060606055" data-type="pcb_smtpad" data-pcb-layer="top"/>
