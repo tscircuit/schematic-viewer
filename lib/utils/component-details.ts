@@ -327,7 +327,6 @@ export const getFootprintPreviewUrl = (
     width: 320,
     height: 240,
     viewport: viewBox,
-    backgroundColor: "#f8fafc",
     includeVersion: false,
   })
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`

@@ -254,7 +254,7 @@ export const SchematicComponentDetailsTooltip = ({
               overflow: "hidden",
               border: "1px solid #e2e8f0",
               borderRadius: "2px",
-              background: "#f8fafc",
+              background: "#000",
             }}
           >
             <img
