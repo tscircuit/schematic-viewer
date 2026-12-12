@@ -11,8 +11,8 @@
         "@tscircuit/internal-dynamic-import": "^0.0.17",
         "@tscircuit/props": "^0.0.697",
         "@tscircuit/soup-util": "^0.0.41",
-        "circuit-json": "^0.0.564",
-        "circuit-to-svg": "0.0.473",
+        "circuit-json": "^0.0.569",
+        "circuit-to-svg": "0.0.479",
         "debug": "^4.4.0",
         "performance-now": "^2.1.0",
         "transformation-matrix": "^2.16.1",
@@ -359,7 +359,7 @@
 
     "@tscircuit/checks": ["@tscircuit/checks@0.0.178", "", { "peerDependencies": { "@flatten-js/core": "*", "@tscircuit/math-utils": "*", "circuit-json": "*", "circuit-json-to-connectivity-map": "*", "typescript": "^5.5.3" } }, "sha512-nydO8wD6x0D16KDUNoJJugaVyrATVt1Sxz6dA9jmTvYPjxhKDncgsN/mCZUBcWTeXU5yNFWS7LbR1/pQVX8uTw=="],
 
-    "@tscircuit/circuit-json-schematic-placement-analysis": ["@tscircuit/circuit-json-schematic-placement-analysis@https://jscdn.tscircuit.com/@tscircuit/circuit-json-schematic-placement-analysis/0.0.46.tgz", { "dependencies": { "@tscircuit/circuit-json-util": "^0.0.94", "@tscircuit/solver-utils": "^0.0.19", "calculate-elbow": "^0.0.13", "circuit-json-to-connectivity-map": "^0.0.23", "circuit-to-svg": "^0.0.427", "graphics-debug": "^0.0.94", "schematic-symbols": "^0.0.244", "stack-svgs": "^0.0.1" }, "peerDependencies": { "circuit-json": "*", "typescript": "^5" } }],
+    "@tscircuit/circuit-json-schematic-placement-analysis": ["@tscircuit/circuit-json-schematic-placement-analysis@https://jscdn.tscircuit.com/@tscircuit/circuit-json-schematic-placement-analysis/0.0.46.tgz", { "dependencies": { "@tscircuit/circuit-json-util": "^0.0.94", "@tscircuit/solver-utils": "^0.0.19", "calculate-elbow": "^0.0.13", "circuit-json-to-connectivity-map": "^0.0.23", "circuit-to-svg": "^0.0.427", "graphics-debug": "^0.0.94", "schematic-symbols": "^0.0.244", "stack-svgs": "^0.0.1" }, "peerDependencies": { "circuit-json": "*", "typescript": "^5" } }, "sha512-g4xl6rUK7Sx1kBlmeo1tB5dXNUhMg4xli7+kSz393PtO2XPTAVldI1FOA/AEc57mwlIBmyt+ohkfDxnrFX3s+A=="],
 
     "@tscircuit/circuit-json-util": ["@tscircuit/circuit-json-util@0.0.137", "", { "dependencies": { "@flatten-js/core": "^1.6.14", "parsel-js": "^1.1.2" }, "peerDependencies": { "circuit-json": ">=0.0.564", "transformation-matrix": "*", "zod": "3" } }, "sha512-6mhYeQGsvdW9/NQPGElBTo9gyKJOV11R68Gj2X30FQQnjiL0D+/8zbEop6Qj/SPudp7Y8cy7jPRHipScyO7yRQ=="],
 
@@ -545,7 +545,7 @@
 
     "chownr": ["chownr@1.1.4", "", {}, "sha512-jJ0bqzaylmJtVnNgzTeSOs8DPavpbYgEr/b0YL8/2GO3xJEhInFmhKMUnEJQjZumK7KXGFhUy89PrsJWlakBVg=="],
 
-    "circuit-json": ["circuit-json@0.0.564", "", { "peerDependencies": { "format-si-unit": "*" } }, "sha512-PTE4iMyPApHpQjnZAFSrB2wL3gtyjFnlYSuMDQjCilNjlO1EZs/wQ+oEQQGcJsRmESDprxxh2U/ELR+I1lPwBw=="],
+    "circuit-json": ["circuit-json@0.0.569", "", { "peerDependencies": { "format-si-unit": "*" } }, "sha512-mcvY2YgQguTCBPOmuVqgLvHbQIyefYai3txxzzLnxY4QlYuCb2rt8JXMOivPzifEnuWYs93+XkasHy0M+IqRkw=="],
 
     "circuit-json-to-bpc": ["circuit-json-to-bpc@0.0.13", "", { "peerDependencies": { "bpc-graph": "*", "circuit-json": "*", "typescript": "^5" } }, "sha512-3wSMtPa6tJkiBQN4tsm7f0Mb7Wp90X2c8dNbULoDVE4mGGoFqP1DXqBlyvvZZl+4SjqznzQQ0EioLe2SCQTOcg=="],
 
@@ -559,7 +559,7 @@
 
     "circuit-json-to-spice": ["circuit-json-to-spice@0.0.45", "", { "dependencies": { "circuit-json-to-connectivity-map": "^0.0.22" }, "peerDependencies": { "@tscircuit/circuit-json-util": "*", "circuit-json": "*", "spicets": "*", "typescript": "^5.0.0" } }, "sha512-e8THrj+jWK0BEjpw0relCYNCuEYEFAy5dFRYUQgMxdnrTjs2h5WoGWRNGPndqNkrpV5b63AzdX3wVR7Mtqi1HQ=="],
 
-    "circuit-to-svg": ["circuit-to-svg@0.0.473", "", { "dependencies": { "@types/node": "^22.5.5", "bun-types": "^1.1.40", "calculate-elbow": "0.0.12", "color": "^5.0.3", "debug": "^4.4.3", "svg-path-commander": "^2.1.11", "svgson": "^5.3.1", "transformation-matrix": "^2.16.1" }, "peerDependencies": { "@tscircuit/alphabet": "*", "@tscircuit/circuit-json-util": "*", "circuit-json": "*", "circuit-json-to-connectivity-map": "*", "schematic-symbols": "*" } }, "sha512-15dGKjt5Dx2dJyihLEB3DTcI0w56UGQiyAPn8RHCuMVMTW7CwcYQfu8m/R87xsFOqDhF5Dnjey+oha1RB0QOCw=="],
+    "circuit-to-svg": ["circuit-to-svg@0.0.479", "", { "dependencies": { "@types/node": "^22.5.5", "bun-types": "^1.1.40", "calculate-elbow": "0.0.12", "color": "^5.0.3", "debug": "^4.4.3", "svg-path-commander": "^2.1.11", "svgson": "^5.3.1", "transformation-matrix": "^2.16.1" }, "peerDependencies": { "@tscircuit/alphabet": "*", "@tscircuit/circuit-json-util": "*", "circuit-json": "*", "circuit-json-to-connectivity-map": "*", "schematic-symbols": "*" } }, "sha512-MKpYHSMnpeWqwfJROqTVDsbUqQmBYH2ExUcB+CCBtm9Nwq3XNe5XIL67XLlN5TVDK7o5A3i4xP0NiJD0scKZig=="],
 
     "cliui": ["cliui@8.0.1", "", { "dependencies": { "string-width": "^4.2.0", "strip-ansi": "^6.0.1", "wrap-ansi": "^7.0.0" } }, "sha512-BSeNnyus75C4//NQ9gQt1/csTXyo/8Sb+afLAkzAptFuMsod9HFokGNudZpi/oQV73hnVK+sR+5PVRMd+Dr7YQ=="],
 
