@@ -17,7 +17,7 @@ const distanceToSegment = (p: Point, a: Point, b: Point) => {
   return distance(p, { x: a.x + t * dx, y: a.y + t * dy })
 }
 const onSegment = (p: Point, a: Point, b: Point) =>
-  Math.abs(distance(a, p) + distance(p, b) - distance(a, b)) < 0.00001
+  distanceToSegment(p, a, b) < 0.00001
 
 export function getNetKeyAtElement(
   target: Element | null,
@@ -63,6 +63,7 @@ export function getNetLocations(
   type Node = {
     a: Point
     b: Point
+    focusPoint?: Point
     sheet?: string
     target: SchematicSearchResult["target"]
     name?: string
@@ -131,6 +132,7 @@ export function getNetLocations(
     nodes.push({
       a: point,
       b: point,
+      focusPoint: element.position,
       sheet,
       target: { type: "schematic_text", id: element.schematic_text_id },
       name: element.text,
@@ -202,7 +204,7 @@ export function getNetLocations(
       label: `${sheetName}: ${names[0] ?? representative.name ?? `Location ${index + 1}`}`,
       schematicSheetId: representative.sheet,
       target: representative.target,
-      focusPoint: {
+      focusPoint: representative.focusPoint ?? {
         x: (representative.a.x + representative.b.x) / 2,
         y: (representative.a.y + representative.b.y) / 2,
       },
