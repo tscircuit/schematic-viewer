@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "bun:test"
+import { readFileSync } from "node:fs"
 import { fetchJlcPartAvailability } from "../lib/utils/jlc-part-availability"
 
 const originalFetch = globalThis.fetch
@@ -62,4 +63,47 @@ test("JLC lookup uses platformFetch with the requested part and abort signal", a
   )
   expect(requests[0]!.init?.signal).toBe(controller.signal)
   expect(requests[0]!.init?.cache).toBe("no-store")
+})
+
+test("sorts unsorted JSON price tiers by minimum quantity and trims padded LCSC numbers", async () => {
+  const platformFetch = Object.assign(
+    async () =>
+      Response.json({
+        components: [
+          {
+            lcsc: " C1525 ",
+            stock: 42,
+            price: '[{"qFrom":100,"price":0.001},{"qFrom":1,"price":0.006}]',
+          },
+        ],
+      }),
+    globalThis.fetch,
+  )
+
+  const availability = await fetchJlcPartAvailability(
+    " C1525 ",
+    new AbortController().signal,
+    platformFetch,
+  )
+  expect(availability).toEqual({
+    price: 0.006,
+    stock: 42,
+  })
+  const badgeSvg = [
+    '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="96" viewBox="0 0 360 96">',
+    '  <rect width="360" height="96" rx="8" fill="#0f172a"/>',
+    '  <text x="16" y="34" fill="#e2e8f0" font-family="monospace" font-size="14">LCSC: C1525</text>',
+    `  <text x="16" y="58" fill="#4ade80" font-family="monospace" font-size="14">Unit price (qFrom=1): $${availability?.price}</text>`,
+    `  <text x="16" y="80" fill="#94a3b8" font-family="monospace" font-size="13">In stock: ${availability?.stock}</text>`,
+    "</svg>\n",
+  ].join("\n")
+  expect(badgeSvg).toBe(
+    readFileSync(
+      new URL(
+        "./__snapshots__/jlc-part-availability.snap.svg",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  )
 })

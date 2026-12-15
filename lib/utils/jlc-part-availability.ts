@@ -16,9 +16,19 @@ const getPrice = (value: unknown): number | null => {
   if (number !== null) return number
   if (typeof value !== "string") return null
   try {
-    const tiers = JSON.parse(value)
-    if (Array.isArray(tiers)) {
-      return nonNegativeNumber(tiers[0]?.price)
+    const parsedTiers = JSON.parse(value)
+    if (Array.isArray(parsedTiers)) {
+      const sortedTiers = parsedTiers
+        .map((tier) => ({
+          quantity:
+            nonNegativeNumber(tier?.qFrom) ??
+            nonNegativeNumber(tier?.startAmount) ??
+            0,
+          price: nonNegativeNumber(tier?.price),
+        }))
+        .filter((tier) => tier.price !== null)
+        .sort((a, b) => a.quantity - b.quantity)
+      return sortedTiers[0]?.price ?? null
     }
   } catch {
     // Older catalog entries store quantity ranges as "1-9:0.02,10-99:0.01".
@@ -43,18 +53,20 @@ export const fetchJlcPartAvailability = async (
   signal: AbortSignal,
   platformFetch: typeof fetch = fetch,
 ): Promise<JlcPartAvailability | null> => {
+  const normalizedPartNumber = partNumber.trim()
+  if (!normalizedPartNumber) return null
   const response = await platformFetch(
-    `https://jlcsearch.tscircuit.com/api/search?q=${encodeURIComponent(partNumber)}&limit=1`,
+    `https://jlcsearch.tscircuit.com/api/search?q=${encodeURIComponent(normalizedPartNumber)}&limit=1`,
     { signal, cache: "no-store" },
   )
   if (!response.ok) throw new Error("JLC part lookup failed")
-  const data = await response.json()
-  if (!Array.isArray(data?.components)) return null
-  const part = data.components.find(
+  const rawResponse = await response.json()
+  if (!Array.isArray(rawResponse?.components)) return null
+  const part = rawResponse.components.find(
     (component: { lcsc?: unknown } | null) =>
       component &&
-      String(component.lcsc).replace(/^c/i, "") ===
-        partNumber.replace(/^c/i, ""),
+      String(component.lcsc).trim().replace(/^c/i, "") ===
+        normalizedPartNumber.replace(/^c/i, ""),
   )
   if (!part) return null
   return {
