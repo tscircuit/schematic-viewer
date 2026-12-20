@@ -6,16 +6,23 @@ import {
 import type { PlatformConfig } from "@tscircuit/props"
 
 const formatPrice = (availability: Availability | null) => {
-  if (availability?.price == null) return "Price unavailable"
+  if (availability?.price == null || !Number.isFinite(availability.price)) {
+    return "Price unavailable"
+  }
   const options = { minimumFractionDigits: 2, maximumFractionDigits: 6 }
   if (availability.currency === null) {
     return availability.price.toLocaleString("en-US", options)
   }
-  return availability.price.toLocaleString("en-US", {
-    ...options,
-    style: "currency",
-    currency: availability.currency ?? "USD",
-  })
+  const currency = availability.currency?.trim() || "USD"
+  try {
+    return availability.price.toLocaleString("en-US", {
+      ...options,
+      style: "currency",
+      currency,
+    })
+  } catch {
+    return availability.price.toLocaleString("en-US", options)
+  }
 }
 
 export const JlcPartAvailability = ({
@@ -113,7 +120,7 @@ export const JlcPartAvailability = ({
         <>
           <span style={{ display: "block" }}>{formatPrice(result)}</span>
           <span style={{ display: "block" }}>
-            {result?.stock != null
+            {result?.stock != null && Number.isFinite(result.stock)
               ? `${result.stock.toLocaleString("en-US")} in stock`
               : "Stock unavailable"}
           </span>

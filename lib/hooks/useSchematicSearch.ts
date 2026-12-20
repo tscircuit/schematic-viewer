@@ -70,15 +70,21 @@ export const useSchematicSearch = ({
         const transform = svg?.getAttribute("data-real-to-screen-transform")
         const screenMatrix = svg?.getScreenCTM?.()
         if (transform && screenMatrix) {
-          const point = applyToPoint(
-            screenMatrix,
-            applyToPoint(fromString(transform), result.focusPoint),
-          )
-          targetRect = {
-            left: point.x - 1,
-            top: point.y - 1,
-            width: 2,
-            height: 2,
+          try {
+            const point = applyToPoint(
+              screenMatrix,
+              applyToPoint(fromString(transform), result.focusPoint),
+            )
+            if (Number.isFinite(point.x) && Number.isFinite(point.y)) {
+              targetRect = {
+                left: point.x - 1,
+                top: point.y - 1,
+                width: 2,
+                height: 2,
+              }
+            }
+          } catch {
+            // Fall back to target.getBoundingClientRect() when the transform is malformed.
           }
         }
       }

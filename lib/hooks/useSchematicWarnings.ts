@@ -38,7 +38,7 @@ export const useSchematicWarnings = ({
       icon.setAttribute("aria-hidden", "true")
       icon.setAttribute(
         "transform",
-        `translate(${callout.getAttribute("x")} ${callout.getAttribute("y")})`,
+        `translate(${callout.getAttribute("x") ?? "0"} ${callout.getAttribute("y") ?? "0"})`,
       )
       const badge = document.createElementNS(SVG_NS, "rect")
       badge.setAttribute("width", "24")

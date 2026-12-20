@@ -83,24 +83,32 @@ export const useSchematicGroupsOverlay = (
 
         const getAllDescendantSourceGroups = (
           sourceGroupId: string,
+          visited = new Set<string>([sourceGroupId]),
         ): string[] => {
           const descendants: string[] = []
           const children = sourceGroupHierarchy.get(sourceGroupId) || []
           for (const child of children) {
+            if (visited.has(child)) continue
+            visited.add(child)
             descendants.push(child)
-            descendants.push(...getAllDescendantSourceGroups(child))
+            descendants.push(...getAllDescendantSourceGroups(child, visited))
           }
           return descendants
         }
 
-        const getGroupDepthLevel = (sourceGroupId: string): number => {
+        const getGroupDepthLevel = (
+          sourceGroupId: string,
+          visited = new Set<string>([sourceGroupId]),
+        ): number => {
           const groupWithParent = sourceGroups.find(
             (g) => g.source_group_id === sourceGroupId,
           ) as any
-          if (!groupWithParent?.parent_source_group_id) {
+          const parentId = groupWithParent?.parent_source_group_id
+          if (!parentId || visited.has(parentId)) {
             return 0
           }
-          return 1 + getGroupDepthLevel(groupWithParent.parent_source_group_id)
+          visited.add(parentId)
+          return 1 + getGroupDepthLevel(parentId, visited)
         }
 
         const hasMeaningfulGroups =
@@ -133,20 +141,29 @@ export const useSchematicGroupsOverlay = (
           }
 
           sourceGroups.forEach((group, index) => {
-            let groupComponents = groupMap.get(group.source_group_id) || []
+            const seenComponentIds = new Set<string>()
+            const groupComponents: any[] = []
+            const addComponents = (comps: any[]) => {
+              for (const comp of comps) {
+                const compId = comp.schematic_component_id
+                if (compId && seenComponentIds.has(compId)) continue
+                if (compId) seenComponentIds.add(compId)
+                groupComponents.push(comp)
+              }
+            }
+
+            addComponents(groupMap.get(group.source_group_id) || [])
 
             const descendantGroups = getAllDescendantSourceGroups(
               group.source_group_id,
             )
             for (const descendantGroupId of descendantGroups) {
-              const descendantComponents = groupMap.get(descendantGroupId) || []
-              groupComponents = [...groupComponents, ...descendantComponents]
+              addComponents(groupMap.get(descendantGroupId) || [])
             }
 
             if (groupComponents.length > 0) {
               const depthLevel = getGroupDepthLevel(group.source_group_id)
-              const hasChildren =
-                getAllDescendantSourceGroups(group.source_group_id).length > 0
+              const hasChildren = descendantGroups.length > 0
 
               if (group.name?.startsWith("unnamed_board")) return
               groupsToRender.push({
@@ -186,13 +203,20 @@ export const useSchematicGroupsOverlay = (
         //   // )
         // }
 
-        const viewBox = svg.viewBox.baseVal
+        const viewBox = svg.viewBox?.baseVal
         const svgRect = svg.getBoundingClientRect()
-        const scale =
-          Math.min(
-            svgRect.width / viewBox.width,
-            svgRect.height / viewBox.height,
-          ) || 1
+        const rawScale =
+          viewBox &&
+          viewBox.width > 0 &&
+          viewBox.height > 0 &&
+          svgRect.width > 0 &&
+          svgRect.height > 0
+            ? Math.min(
+                svgRect.width / viewBox.width,
+                svgRect.height / viewBox.height,
+              )
+            : 1
+        const scale = Number.isFinite(rawScale) && rawScale > 0 ? rawScale : 1
 
         groupsToRender.sort((a, b) => a.depthLevel - b.depthLevel)
 
@@ -257,8 +281,8 @@ export const useSchematicGroupsOverlay = (
           const fontSizeReduction =
             group.depthLevel === 0 || group.depthLevel === 1
               ? 0
-              : group.depthLevel * 0.2
-          const fontSize = baseFontSize * (1 - fontSizeReduction)
+              : Math.min(0.6, group.depthLevel * 0.2)
+          const fontSize = Math.max(4, baseFontSize * (1 - fontSizeReduction))
 
           const labelPadding = Math.max(1, fontSize * 0.2)
           const labelText = group.name
@@ -285,7 +309,7 @@ export const useSchematicGroupsOverlay = (
           )
           labelBg.setAttribute("class", "schematic-group-overlay")
           labelBg.setAttribute("x", labelX.toString())
-          labelBg.setAttribute("y", (labelY - labelHeight).toString())
+          labelBg.setAttribute("y", labelY.toString())
           labelBg.setAttribute("width", labelWidth.toString())
           labelBg.setAttribute("height", labelHeight.toString())
           labelBg.setAttribute("fill", "transparent")
@@ -335,16 +359,23 @@ function calculateGroupBounds(components: any[], svg: SVGElement) {
     maxX = -Infinity,
     maxY = -Infinity
 
-  for (const component of components) {
-    let componentElement = svg.querySelector(
-      `g[data-schematic-component-id="${component.schematic_component_id}"]`,
-    )
+  const componentElements = Array.from(
+    svg.querySelectorAll("[data-schematic-component-id]"),
+  )
 
-    if (!componentElement) {
-      componentElement = svg.querySelector(
-        `[data-schematic-component-id="${component.schematic_component_id}"]`,
+  for (const component of components) {
+    const targetId = component.schematic_component_id
+    if (!targetId) continue
+
+    const componentElement =
+      componentElements.find(
+        (el) =>
+          el.tagName.toLowerCase() === "g" &&
+          el.getAttribute("data-schematic-component-id") === targetId,
+      ) ??
+      componentElements.find(
+        (el) => el.getAttribute("data-schematic-component-id") === targetId,
       )
-    }
 
     if (componentElement) {
       const bbox = (componentElement as SVGGraphicsElement).getBBox()
