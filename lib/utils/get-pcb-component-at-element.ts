@@ -24,7 +24,9 @@ export const getSchematicComponentAtElement = (
   if (!componentId && !textId && !portId) return
   const text = circuitJson.find(
     (element) =>
-      element.type === "schematic_text" && element.schematic_text_id === textId,
+      element.type === "schematic_text" &&
+      !!textId &&
+      element.schematic_text_id === textId,
   )
   const port = circuitJson.find(
     (element) =>
@@ -34,10 +36,10 @@ export const getSchematicComponentAtElement = (
         element.source_port_id === portId),
   )
   const schematicComponentId =
-    componentId ??
+    componentId ||
     (text?.type === "schematic_text"
       ? text.schematic_component_id
-      : undefined) ??
+      : undefined) ||
     (port?.type === "schematic_port" ? port.schematic_component_id : undefined)
   if (!schematicComponentId) return
 
@@ -55,7 +57,7 @@ export const getPcbComponentAtElement = (
   circuitJson: CircuitJson,
 ): ViewPcbComponentEvent | undefined => {
   const schematicComponent = getSchematicComponentAtElement(target, circuitJson)
-  if (!schematicComponent) return
+  if (!schematicComponent?.source_component_id) return
   const sourceComponent = circuitJson.find(
     (element) =>
       element.type === "source_component" &&

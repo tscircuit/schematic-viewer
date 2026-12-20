@@ -11,7 +11,10 @@ export const getSearchResultTransform = ({
   visibleProjection: Matrix
   minimumScale: number
 }): Matrix => {
-  const currentScale = visibleProjection.a || 1
+  const currentScale =
+    Number.isFinite(visibleProjection.a) && visibleProjection.a > 0
+      ? visibleProjection.a
+      : 1
   const targetCenterInContainer = {
     x: targetRect.left + targetRect.width / 2 - containerRect.left,
     y: targetRect.top + targetRect.height / 2 - containerRect.top,
@@ -20,7 +23,11 @@ export const getSearchResultTransform = ({
     x: (targetCenterInContainer.x - visibleProjection.e) / currentScale,
     y: (targetCenterInContainer.y - visibleProjection.f) / currentScale,
   }
-  const targetScale = Math.max(currentScale, minimumScale)
+  const safeMinimumScale =
+    Number.isFinite(minimumScale) && minimumScale > 0
+      ? minimumScale
+      : currentScale
+  const targetScale = Math.max(currentScale, safeMinimumScale)
 
   return {
     a: targetScale,

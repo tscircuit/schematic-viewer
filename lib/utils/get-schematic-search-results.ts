@@ -70,7 +70,7 @@ const getComponentDetail = (
     detailParts.push(sourceComponent.name)
   }
 
-  let componentValue = sourceComponent?.display_value
+  let componentValue = sourceComponent?.display_value?.trim() || undefined
   if (!componentValue && sourceComponent) {
     for (const displayField of [
       "display_resistance",
@@ -81,14 +81,18 @@ const getComponentDetail = (
     ] as const) {
       if (displayField in sourceComponent) {
         const displayedMeasurement = sourceComponent[displayField]
-        if (typeof displayedMeasurement === "string") {
-          componentValue = displayedMeasurement
+        if (
+          typeof displayedMeasurement === "string" &&
+          displayedMeasurement.trim()
+        ) {
+          componentValue = displayedMeasurement.trim()
           break
         }
       }
     }
   }
-  componentValue ??= schematicComponent.symbol_display_value
+  componentValue ||=
+    schematicComponent.symbol_display_value?.trim() || undefined
 
   if (componentDescription) {
     detailParts.push(componentDescription)
@@ -176,7 +180,9 @@ export const getSchematicSearchResults = (
       ? sourceComponents.get(component.source_component_id)
       : undefined
     const primaryLabel =
-      sourceComponent?.display_name ?? sourceComponent?.name ?? "Component"
+      sourceComponent?.display_name?.trim() ||
+      sourceComponent?.name?.trim() ||
+      "Component"
     const componentScore = Math.min(
       getTextMatchScore(sourceComponent?.name, normalizedQuery),
       getTextMatchScore(sourceComponent?.display_name, normalizedQuery),
@@ -210,30 +216,32 @@ export const getSchematicSearchResults = (
     if (!normalize(netLabel.text).includes(normalizedQuery)) continue
     const connectedPortIds = new Set<string>()
     for (const trace of sourceTraces.filter((sourceTrace) =>
-      sourceTrace.connected_source_net_ids.includes(netLabel.source_net_id),
+      sourceTrace.connected_source_net_ids?.includes(netLabel.source_net_id),
     )) {
-      for (const portId of trace.connected_source_port_ids) {
+      for (const portId of trace.connected_source_port_ids ?? []) {
         connectedPortIds.add(portId)
       }
     }
     const anchorPosition = netLabel.anchor_position ?? netLabel.center
-    const nearestConnectedPort = schematicPorts
-      .filter(
-        (port) =>
-          connectedPortIds.has(port.source_port_id) &&
-          (!netLabel.schematic_sheet_id ||
-            !port.schematic_sheet_id ||
-            port.schematic_sheet_id === netLabel.schematic_sheet_id),
-      )
-      .map((port) => ({
-        port,
-        distance: Math.hypot(
-          port.center.x - anchorPosition.x,
-          port.center.y - anchorPosition.y,
-        ),
-      }))
-      .filter(({ distance }) => distance <= 1)
-      .sort((a, b) => a.distance - b.distance)[0]?.port
+    const nearestConnectedPort = anchorPosition
+      ? schematicPorts
+          .filter(
+            (port) =>
+              connectedPortIds.has(port.source_port_id) &&
+              (!netLabel.schematic_sheet_id ||
+                !port.schematic_sheet_id ||
+                port.schematic_sheet_id === netLabel.schematic_sheet_id),
+          )
+          .map((port) => ({
+            port,
+            distance: Math.hypot(
+              port.center.x - anchorPosition.x,
+              port.center.y - anchorPosition.y,
+            ),
+          }))
+          .filter(({ distance }) => distance <= 1)
+          .sort((a, b) => a.distance - b.distance)[0]?.port
+      : undefined
     const sourcePort = nearestConnectedPort
       ? sourcePorts.get(nearestConnectedPort.source_port_id)
       : undefined
