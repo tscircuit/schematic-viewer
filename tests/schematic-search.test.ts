@@ -342,3 +342,87 @@ test("ranks inline net labels alongside anchored net labels", () => {
     ),
   ).toEqual(["GND", "GND_SENSE"])
 })
+
+test("generated labels only use ports on the matching net, subcircuit and sheet", () => {
+  const pin = (
+    name: string,
+    {
+      x,
+      key = "key",
+      subcircuit = "board",
+      sheet = "power",
+    }: {
+      x: number
+      key?: string
+      subcircuit?: string
+      sheet?: string
+    },
+  ): CircuitJson => [
+    {
+      type: "source_component",
+      source_component_id: name,
+      name,
+      ftype: "simple_chip",
+    },
+    {
+      type: "source_port",
+      source_component_id: name,
+      source_port_id: `port_${name}`,
+      name: "pin1",
+    },
+    {
+      type: "schematic_port",
+      schematic_port_id: `pin_${name}`,
+      source_port_id: `port_${name}`,
+      center: { x, y: 0 },
+      schematic_sheet_id: sheet,
+    },
+    {
+      type: "source_trace",
+      source_trace_id: `trace_${name}`,
+      subcircuit_id: subcircuit,
+      subcircuit_connectivity_map_key: key,
+      connected_source_net_ids: [],
+      connected_source_port_ids: [`port_${name}`],
+    },
+  ]
+  const label = {
+    type: "schematic_net_label",
+    schematic_net_label_id: "label",
+    text: "VCC",
+    source_net_id: "key",
+    subcircuit_id: "board",
+    schematic_sheet_id: "power",
+    center: { x: 0, y: 0 },
+    anchor_side: "bottom",
+  } as const
+  const circuit: CircuitJson = [
+    ...pin("U1", { x: 0.1, subcircuit: "child" }),
+    ...pin("U2", { x: 0.1, sheet: "signals" }),
+    ...pin("U3", { x: 0.1, key: "VCC" }),
+    ...pin("U4", { x: 0.3 }),
+    label,
+  ]
+  const results = getSchematicSearchResults(circuit, "VCC")
+  expect(results).toHaveLength(1)
+  expect(results[0]?.detail).toBe("Connected to U4.pin1")
+
+  const unscoped = circuit.map((element) =>
+    element.type === "schematic_net_label"
+      ? { ...element, subcircuit_id: undefined }
+      : element,
+  )
+  expect(getSchematicSearchResults(unscoped, "VCC")[0]?.detail).toBeUndefined()
+
+  // An actual source_net ID takes precedence over a coincident connectivity key.
+  const explicit: CircuitJson = [
+    ...circuit,
+    {
+      type: "source_net",
+      source_net_id: "key",
+      name: "VCC",
+      member_source_group_ids: [],
+    },
+  ]
+  expect(getSchematicSearchResults(explicit, "VCC")[0]?.detail).toBeUndefined()
+})

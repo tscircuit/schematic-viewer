@@ -167,6 +167,11 @@ export const getSchematicSearchResults = (
   )
   const schematicPorts = circuitJson.filter(isSchematicPort)
   const sourceTraces = circuitJson.filter(isSourceTrace)
+  const sourceNetIds = new Set(
+    circuitJson
+      .filter((element) => element.type === "source_net")
+      .map((net) => net.source_net_id),
+  )
   const schematicSheets = circuitJson.filter(isSchematicSheet)
   const results: SchematicSearchResult[] = []
   const resultScores = new Map<SchematicSearchResult, number>()
@@ -208,10 +213,35 @@ export const getSchematicSearchResults = (
 
   for (const netLabel of circuitJson.filter(isSchematicNetLabel)) {
     if (!normalize(netLabel.text).includes(normalizedQuery)) continue
+    let connectedTraces = sourceTraces.filter((trace) =>
+      trace.connected_source_net_ids.includes(netLabel.source_net_id),
+    )
+    // Auto-generated labels can store a connectivity key in source_net_id
+    // without a source_net record. Never match by the displayed label text.
+    if (
+      netLabel.source_net_id &&
+      !connectedTraces.length &&
+      !sourceNetIds.has(netLabel.source_net_id)
+    ) {
+      const candidates = sourceTraces.filter(
+        (trace) =>
+          trace.subcircuit_connectivity_map_key === netLabel.source_net_id,
+      )
+      // A key reused by several subcircuits cannot identify a pin on its own.
+      const scopes = new Set(candidates.map((trace) => trace.subcircuit_id))
+      if (netLabel.subcircuit_id && scopes.has(netLabel.subcircuit_id)) {
+        connectedTraces = candidates.filter(
+          (trace) => trace.subcircuit_id === netLabel.subcircuit_id,
+        )
+      } else if (
+        scopes.size === 1 &&
+        (!netLabel.subcircuit_id || scopes.has(undefined))
+      ) {
+        connectedTraces = candidates
+      }
+    }
     const connectedPortIds = new Set<string>()
-    for (const trace of sourceTraces.filter((sourceTrace) =>
-      sourceTrace.connected_source_net_ids.includes(netLabel.source_net_id),
-    )) {
+    for (const trace of connectedTraces) {
       for (const portId of trace.connected_source_port_ids) {
         connectedPortIds.add(portId)
       }

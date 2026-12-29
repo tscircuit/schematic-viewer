@@ -65,3 +65,15 @@ test("renders selectable svg targets for inline search results", () => {
     ),
   ).toEqual(["USB0_DM", "USB0_DM"])
 })
+
+test("distinguishes generated AC_L_SWITCHED labels by their local pins", () => {
+  const results = getSchematicSearchResults(
+    circuitJson as CircuitJson,
+    "ac_l_switched",
+  )
+  expect(results.map(({ target, detail }) => [target.id, detail])).toEqual([
+    ["schematic_net_label_3", "Connected to K1.pin7"],
+    ["schematic_net_label_4", "Connected to K1.pin8"],
+    ["schematic_net_label_5", "Connected to J2.pin1"],
+  ])
+})
