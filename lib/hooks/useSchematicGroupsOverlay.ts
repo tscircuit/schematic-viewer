@@ -7,6 +7,8 @@ interface UseSchematicGroupsOverlayOptions {
   circuitJson: CircuitJson
   circuitJsonKey: string
   showGroups: boolean
+  /** Re-apply overlays whenever the rendered SVG is replaced. */
+  svgString: string
 }
 
 const GROUP_COLORS = [
@@ -25,7 +27,8 @@ const GROUP_COLORS = [
 export const useSchematicGroupsOverlay = (
   options: UseSchematicGroupsOverlayOptions,
 ) => {
-  const { svgDivRef, circuitJson, circuitJsonKey, showGroups } = options
+  const { svgDivRef, circuitJson, circuitJsonKey, showGroups, svgString } =
+    options
 
   useEffect(() => {
     // Always clean up existing overlays first
@@ -326,7 +329,7 @@ export const useSchematicGroupsOverlay = (
     }, 10) // Small delay to ensure SVG is ready
 
     return () => clearTimeout(timeoutId)
-  }, [svgDivRef, circuitJsonKey, showGroups])
+  }, [svgDivRef, circuitJsonKey, showGroups, svgString])
 }
 
 function calculateGroupBounds(components: any[], svg: SVGElement) {

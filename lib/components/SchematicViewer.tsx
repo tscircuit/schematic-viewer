@@ -516,6 +516,7 @@ export const SchematicViewer = ({
     circuitJson,
     circuitJsonKey: `${circuitJsonKey}_${activeSheetId ?? ""}`,
     showGroups: showSchematicGroups && !disableGroups,
+    svgString,
   })
 
   // Fade unrelated nets/chips when hovering a wire or net label (JS-driven; the
